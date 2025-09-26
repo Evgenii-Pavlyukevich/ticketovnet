@@ -1,0 +1,19 @@
+# Yandex Cloud Configuration
+yc_token   = "your-yandex-cloud-oauth-token"
+cloud_id   = "your-cloud-id"
+folder_id  = "your-folder-id"
+yc_zone    = "ru-central1-a"
+
+# Application API Keys
+yandex_gpt_api_key         = "your-yandex-gpt-api-key"
+yandex_disk_client_id      = "your-yandex-disk-client-id"  
+yandex_disk_client_secret  = "your-yandex-disk-client-secret"
+
+# Security (restrict SSH access to your IP)
+admin_cidr_blocks = ["YOUR.IP.ADDRESS.HERE/32"]
+
+# Optional DNS
+domain_name = ""  # Leave empty for IP-based access, or set to "your-domain.com"
+
+# Environment
+environment = "prod"

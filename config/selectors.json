@@ -1,0 +1,40 @@
+{
+    "ipeye_ru_selectors": {
+        "login": {
+            "login_button": "#user-login",
+            "login_modal": "#user-login-div",
+            "username_field": "#username",
+            "password_field": "#password",
+            "submit_button": "form#loginform input[type=\"submit\"]"
+        },
+        "device_list": {
+            "devices_table": "#devices",
+            "device_row": "tr:has(td)",
+            "device_name_cell": "td",
+            "archive_link": "a[title=\"Архив\"], a[href*=\"page_device_archive\"]"
+        },
+        "archive_page": {
+            "archive_tab": "#tab2r",
+            "date_input": "#sverka_date_start",
+            "from_hour_select": "#from_hour",
+            "from_min_select": "#from_min",
+            "to_hour_select": "#to_hour",
+            "to_min_select": "#to_min",
+            "download_button": "#go_download",
+            "player_wrapper": "#player_wrapper",
+            "download_message": "div.message",
+            "mp4_download_link": "a:has-text(\"Собрать и Скачать файл из архива в формате mp4\")"
+        },
+        "timeouts": {
+            "page_load": 30000,
+            "login_wait": 10000,
+            "modal_wait": 5000,
+            "download_prepare": 15000,
+            "file_download": 300000
+        },
+        "error_selectors": {
+            "login_error": ".alert-danger, .error-message",
+            "general_error": ".error, .alert-error"
+        }
+    }
+}

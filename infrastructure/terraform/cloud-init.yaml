@@ -1,0 +1,113 @@
+#cloud-config
+
+# Update system and install dependencies
+package_update: true
+package_upgrade: true
+
+packages:
+  - docker.io
+  - docker-compose
+  - curl
+  - git
+  - htop
+  - unzip
+
+# Configure Docker
+groups:
+  - docker
+
+users:
+  - default
+  - name: ubuntu
+    groups: [docker]
+    shell: /bin/bash
+
+# Create application directory
+write_files:
+  - path: /opt/wb-video-cutter/docker-compose.yml
+    content: ${docker_compose_content}
+    encoding: b64
+    owner: ubuntu:ubuntu
+    permissions: '0644'
+  - path: /opt/wb-video-cutter/.env
+    content: ${env_content}
+    encoding: b64
+    owner: ubuntu:ubuntu
+    permissions: '0600'
+  - path: /opt/wb-video-cutter/start.sh
+    content: |
+      #!/bin/bash
+      set -e
+      
+      echo "Starting WB Video Cutter deployment..."
+      cd /opt/wb-video-cutter
+      
+      # Pull latest images
+      docker-compose pull
+      
+      # Start services
+      docker-compose up -d
+      
+      # Wait for database to be ready
+      echo "Waiting for database to be ready..."
+      sleep 30
+      
+      # Run database migrations
+      docker-compose exec -T web alembic upgrade head
+      
+      echo "WB Video Cutter deployment completed!"
+      echo "API documentation available at: http://$(curl -s ifconfig.me)/api/docs"
+    owner: ubuntu:ubuntu
+    permissions: '0755'
+  - path: /etc/systemd/system/wb-video-cutter.service
+    content: |
+      [Unit]
+      Description=WB Video Cutter Application
+      After=docker.service
+      Requires=docker.service
+      
+      [Service]
+      Type=oneshot
+      RemainAfterExit=true
+      WorkingDirectory=/opt/wb-video-cutter
+      ExecStart=/opt/wb-video-cutter/start.sh
+      ExecStop=/usr/bin/docker-compose down
+      User=ubuntu
+      Group=ubuntu
+      
+      [Install]
+      WantedBy=multi-user.target
+    permissions: '0644'
+
+# Set up directories
+runcmd:
+  - mkdir -p /opt/wb-video-cutter
+  - chown -R ubuntu:ubuntu /opt/wb-video-cutter
+  - systemctl daemon-reload
+  - systemctl enable docker
+  - systemctl start docker
+  - systemctl enable wb-video-cutter
+  # Wait a bit for Docker to be fully ready
+  - sleep 10
+  - systemctl start wb-video-cutter
+
+# Configure automatic security updates
+apt:
+  sources:
+    docker.list:
+      source: deb [arch=amd64] https://download.docker.com/linux/ubuntu $RELEASE stable
+      keyid: 9DC858229FC7DD38854AE2D88D81803C0EBFCD88
+
+final_message: |
+  WB Video Cutter cloud-init setup completed!
+  
+  The application should be starting up now.
+  You can check the status with:
+    sudo systemctl status wb-video-cutter
+    sudo journalctl -u wb-video-cutter -f
+  
+  API documentation will be available at:
+    http://YOUR_VM_IP/api/docs
+  
+  SSH access:
+    ssh -i ssh_key ubuntu@YOUR_VM_IP
